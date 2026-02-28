@@ -1,0 +1,47 @@
+services:
+  # Только база данных MySQL
+  mysql-bitrix:
+    image: mysql:8.0
+    container_name: bitrix-mysql
+    ports:
+      - "3307:3306"  # Пробрасываем на порт 3307, чтобы не конфликтовать с локальным MySQL
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=bitrix_db
+      - MYSQL_USER=bitrix_user
+      - MYSQL_PASSWORD=bitrix_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max_allowed_packet=128M
+      - --innodb-log-file-size=256M
+      - --innodb-buffer-pool-size=512M
+    restart: unless-stopped
+    networks:
+      - bitrix-network
+
+  # phpMyAdmin (опционально, для удобства)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: bitrix-phpmyadmin
+    ports:
+      - "8082:80"
+    environment:
+      - PMA_HOST=mysql-bitrix
+      - PMA_USER=root
+      - PMA_PASSWORD=root
+      - UPLOAD_LIMIT=100M
+    depends_on:
+      - mysql-bitrix
+    restart: unless-stopped
+    networks:
+      - bitrix-network
+
+volumes:
+  mysql_data:
+
+networks:
+  bitrix-network:
+    driver: bridge
